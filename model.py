@@ -1,3 +1,7 @@
+import pickle
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
 import numpy as np
 from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor
@@ -25,7 +29,24 @@ def make_reg():
     return TransformedTargetRegressor(regressor=reg, func=np.log1p, inverse_func=np.expm1)
 
 
+def make_pipe():
+    return Pipeline([("prep", make_prep()), ("reg", make_reg())])
+
+
 def show_scores(y, pred):
     print(f"MAE = {mean_absolute_error(y, pred):.2f}")
     print(f"RMSE = {root_mean_squared_error(y, pred):.2f}")
     print(f"R² = {r2_score(y, pred):.3f}")
+
+
+def save_pipe(pipe, path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as f:
+        tmp = Path(f.name)
+    try:
+        with tmp.open("wb") as f:
+            pickle.dump(pipe, f, protocol=pickle.HIGHEST_PROTOCOL)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
