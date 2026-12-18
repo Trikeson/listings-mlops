@@ -1,3 +1,5 @@
 -r requirements-notebook.txt
 mlflow==3.5.1
 SQLAlchemy==2.0.44
+streamlit==1.51.0
+altair==5.5.0
